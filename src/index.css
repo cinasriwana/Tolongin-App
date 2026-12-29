@@ -96,3 +96,28 @@
     animation: shimmer 6s linear infinite;
   }
 }
+
+@layer base {
+  section[id] {
+    scroll-margin-top: 4.5rem;
+  }
+  #beranda {
+    scroll-margin-top: 0;
+  }
+  :focus-visible {
+    outline: 3px solid var(--color-gold);
+    outline-offset: 3px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .animate-float,
+  .animate-float-slow,
+  .animate-blob,
+  .animate-pulse {
+    animation: none;
+  }
+}

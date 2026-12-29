@@ -1,7 +1,10 @@
-import { motion } from "framer-motion";
-import { Star, Package, Users, Wallet, ShieldCheck, Zap, ArrowRight, Check } from "lucide-react";
+import { useEffect, useRef, type ReactNode } from "react";
+import { motion, useMotionValue, useReducedMotion, useScroll, useSpring, useTransform, type MotionValue } from "framer-motion";
+import { Star, Package, Users, Wallet, ShieldCheck, Zap, ArrowRight, Check, Play } from "lucide-react";
 import { PhoneFrame } from "./PhoneFrame";
 import { DashboardScreen, QuestListScreen } from "./PhoneScreens";
+import { InteractiveWordmark } from "./InteractiveWordmark";
+import { paths } from "../lib/useHashRoute";
 
 const stats = [
   { icon: Star, value: "4.9/5", label: "Rating", color: "text-gold" },
@@ -11,10 +14,10 @@ const stats = [
 ];
 
 const floatCards = [
-  { icon: Star, text: "Rating 4.9/5", sub: "dari 1.200+ ulasan", color: "bg-gold", pos: "left-0 top-16", delay: 0 },
-  { icon: ShieldCheck, text: "100% Terverifikasi", sub: "KTM & email kampus", color: "bg-brand", pos: "right-2 top-6", delay: 0.6 },
-  { icon: Zap, text: "Respon < 5 menit", sub: "penolong terdekat", color: "bg-gold", pos: "left-2 bottom-40", delay: 1.2 },
-  { icon: Package, text: "1.000+ Quest", sub: "selesai minggu ini", color: "bg-brand", pos: "right-0 bottom-28", delay: 1.8 },
+  { icon: Star, text: "Rating 4.9/5", sub: "dari 1.200+ ulasan", color: "bg-gold", pos: "-left-4 top-10", delay: 0 },
+  { icon: ShieldCheck, text: "100% Terverifikasi", sub: "KTM & email kampus", color: "bg-brand", pos: "-right-2 top-0", delay: 0.6 },
+  { icon: Zap, text: "Respon < 5 menit", sub: "penolong terdekat", color: "bg-gold", pos: "-left-6 bottom-44", delay: 1.2 },
+  { icon: Package, text: "1.000+ Quest", sub: "selesai minggu ini", color: "bg-brand", pos: "-right-3 bottom-24", delay: 1.8 },
 ];
 
 function StoreBadge({ store }: { store: "google" | "apple" }) {
@@ -44,9 +47,46 @@ function StoreBadge({ store }: { store: "google" | "apple" }) {
   );
 }
 
-export function Hero() {
+/** Lapisan parallax: semakin besar depth, semakin jauh bergeser mengikuti kursor. */
+function Layer({ mx, my, depth, className, children }: {
+  mx: MotionValue<number>;
+  my: MotionValue<number>;
+  depth: number;
+  className?: string;
+  children: ReactNode;
+}) {
+  const x = useTransform(mx, (v) => v * depth);
+  const y = useTransform(my, (v) => v * depth * 0.7);
+  return <motion.div className={className} style={{ x, y }}>{children}</motion.div>;
+}
+
+export function Hero({ onOpenStory }: { onOpenStory: () => void }) {
+  const ref = useRef<HTMLElement>(null);
+  const reduced = useReducedMotion();
+  const rawX = useMotionValue(0);
+  const rawY = useMotionValue(0);
+  const mx = useSpring(rawX, { stiffness: 60, damping: 18 });
+  const my = useSpring(rawY, { stiffness: 60, damping: 18 });
+  const rotateY = useTransform(mx, (v) => v * 7);
+  const rotateX = useTransform(my, (v) => v * -5);
+
+  const { scrollYProgress } = useScroll({ target: ref, offset: ["start start", "end start"] });
+  const backY = useTransform(scrollYProgress, [0, 1], [0, reduced ? 0 : 70]);
+  const frontY = useTransform(scrollYProgress, [0, 1], [0, reduced ? 0 : -50]);
+
+  useEffect(() => {
+    if (reduced || !window.matchMedia("(hover: hover)").matches) return;
+    const move = (e: PointerEvent) => {
+      if (window.scrollY > window.innerHeight) return;
+      rawX.set((e.clientX / window.innerWidth - 0.5) * 2);
+      rawY.set((e.clientY / window.innerHeight - 0.5) * 2);
+    };
+    window.addEventListener("pointermove", move, { passive: true });
+    return () => window.removeEventListener("pointermove", move);
+  }, [reduced, rawX, rawY]);
+
   return (
-    <section id="beranda" className="relative overflow-hidden pt-28 pb-16 lg:pt-32">
+    <section ref={ref} id="beranda" className="relative overflow-hidden pt-28 pb-16 lg:pt-32">
       {/* background decorations */}
       <div className="pointer-events-none absolute inset-0 -z-10">
         <div className="absolute -top-20 -left-24 w-[28rem] h-[28rem] rounded-full bg-brand-soft blur-3xl animate-blob" />
@@ -78,56 +118,38 @@ export function Hero() {
               Komunitas mahasiswa #1 di Indonesia
             </span>
 
-            <h1 className="mt-5 font-display font-extrabold tracking-tight text-ink text-balance text-4xl sm:text-5xl lg:text-[3.4rem] leading-[1.05]">
+            <h1 className="mt-5 font-display font-extrabold tracking-tight text-ink text-4xl sm:text-5xl lg:text-[3.4rem] leading-[1.05]">
               Butuh Bantuan?<br />
-              Ada <span className="relative inline-block">
-                <span className="relative z-10 text-brand">Tolongin</span>
-                <svg className="absolute -bottom-1.5 left-0 w-full" height="10" viewBox="0 0 180 10" fill="none" preserveAspectRatio="none">
-                  <path d="M2 7 Q 90 1 178 6" stroke="#F4C430" strokeWidth="4" strokeLinecap="round" />
-                </svg>
-              </span>
-              .
+              Ada{" "}
+              <InteractiveWordmark className="text-[clamp(2.9rem,14.5vw,4.6rem)] lg:text-[4.9rem] leading-[1.1]" />.
             </h1>
 
             <p className="mt-5 text-base sm:text-lg text-ink-soft leading-relaxed text-balance">
               Platform yang menghubungkan mahasiswa untuk saling membantu dalam berbagai kebutuhan sehari-hari dan mendapatkan penghasilan tambahan.
             </p>
 
-            {/* BARIS TOMBOL UTAMA (ROW 1) */}
             <div className="mt-7 flex flex-wrap items-center gap-3">
-              <a
-                href="MASUKKAN_LINK_GOOGLE_FORM_DI_SINI"
-                target="_blank"
-                rel="noopener noreferrer"
+              <motion.a
+                href={paths.register}
+                whileTap={{ scale: 0.96 }}
                 className="group inline-flex items-center gap-2 rounded-full bg-brand px-6 py-3.5 text-base font-bold text-white shadow-glow hover:bg-brand-dark transition-colors"
               >
-                Daftar Akses Awal
-                <span className="grid place-items-center w-6 h-6 rounded-full bg-gold text-brand-deep transition-transform group-hover:translate-x-0.5">
+                Daftar / Masuk
+                <span className="grid place-items-center w-6 h-6 rounded-full bg-gold text-brand-deep transition-transform group-hover:translate-x-1">
                   <ArrowRight className="w-3.5 h-3.5" />
                 </span>
-              </a>
-              <a
-                href="#cara-kerja"
-                className="inline-flex items-center gap-2 rounded-full border border-line bg-white px-6 py-3.5 text-base font-semibold text-ink hover:border-brand hover:text-brand transition-colors shadow-soft"
+              </motion.a>
+              <motion.button
+                type="button"
+                onClick={() => onOpenStory()}
+                whileTap={{ scale: 0.96 }}
+                className="group inline-flex items-center gap-2 rounded-full border border-line bg-white px-6 py-3.5 text-base font-semibold text-ink hover:border-brand hover:text-brand transition-colors shadow-soft"
               >
-                <span className="grid place-items-center w-6 h-6 rounded-full bg-brand-soft">▶</span>
-                Lihat Cara Kerja
-              </a>
-            </div>
-
-            {/* ====== REVISI: TOMBOL PROTOTYPE KUNING BERUKURAN KOMPAK (ROW 2) ====== */}
-            <div className="mt-4">
-              <a
-                href="https://carry-poodle-35203022.figma.site"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="group inline-flex items-center gap-2 rounded-full bg-gold px-4.5 py-2.5 text-sm font-bold text-brand-deep shadow-sm hover:bg-gold-dark transition-all duration-300"
-              >
-                Lihat Interaktif Prototype
-                <span className="grid place-items-center w-5 h-5 rounded-full bg-brand text-white transition-transform group-hover:translate-x-0.5">
-                  <ArrowRight className="w-3 h-3" />
+                <span className="grid place-items-center w-6 h-6 rounded-full bg-brand-soft text-brand transition-colors group-hover:bg-brand group-hover:text-white">
+                  <Play className="w-3 h-3 fill-current" />
                 </span>
-              </a>
+                Lihat Cara Kerja
+              </motion.button>
             </div>
 
             {/* store badges */}
@@ -154,48 +176,66 @@ export function Hero() {
 
           {/* RIGHT — phones + floating cards */}
           <motion.div
-            initial={{ opacity: 0, scale: 0.96 }}
-            animate={{ opacity: 1, scale: 1 }}
-            transition={{ duration: 0.7, ease: "easeOut", delay: 0.15 }}
-            className="relative h-[640px] hidden md:block"
+            initial={{ opacity: 0, scale: 0.94, y: 30 }}
+            animate={{ opacity: 1, scale: 1, y: 0 }}
+            transition={{ duration: 0.9, ease: [0.22, 1, 0.36, 1], delay: 0.15 }}
+            className="relative h-[430px] md:h-[640px] [perspective:1400px]"
           >
             {/* center glow */}
             <div className="absolute inset-0 grid place-items-center">
               <div className="w-72 h-72 rounded-full bg-brand-soft blur-3xl opacity-70" />
             </div>
 
-            {/* Phone 1 — dashboard */}
-            <div className="absolute left-1/2 -translate-x-[78%] top-1/2 -translate-y-1/2 rotate-[-4deg]">
-              <PhoneFrame label="Dashboard Pengguna">
-                <DashboardScreen />
-              </PhoneFrame>
-            </div>
+            <motion.div style={{ rotateX, rotateY }} className="absolute inset-0 [transform-style:preserve-3d]">
+              <div className="absolute inset-0 origin-center scale-[0.62] min-[420px]:scale-[0.7] md:scale-100">
+                {/* Phone 1 — dashboard */}
+                <div className="absolute left-1/2 -translate-x-[78%] top-1/2 -translate-y-1/2">
+                  <motion.div style={{ y: backY }}>
+                    <Layer mx={mx} my={my} depth={-10}>
+                      <div className="animate-float-slow">
+                        <PhoneFrame label="Dashboard Pengguna" className="rotate-[-4deg]">
+                          <DashboardScreen />
+                        </PhoneFrame>
+                      </div>
+                    </Layer>
+                  </motion.div>
+                </div>
 
-            {/* Phone 2 — quest list */}
-            <div className="absolute left-1/2 translate-x-[8%] top-1/2 -translate-y-1/2 rotate-[5deg] z-10">
-              <PhoneFrame label="Quest Tersedia">
-                <QuestListScreen />
-              </PhoneFrame>
-            </div>
+                {/* Phone 2 — quest list */}
+                <div className="absolute left-1/2 translate-x-[8%] top-1/2 -translate-y-1/2 z-10">
+                  <motion.div style={{ y: frontY }}>
+                    <Layer mx={mx} my={my} depth={16}>
+                      <div className="animate-float [animation-delay:-2s]">
+                        <PhoneFrame label="Quest Tersedia" className="rotate-[5deg]">
+                          <QuestListScreen />
+                        </PhoneFrame>
+                      </div>
+                    </Layer>
+                  </motion.div>
+                </div>
+              </div>
+            </motion.div>
 
             {/* floating glass cards */}
-            {floatCards.map((c) => (
+            {floatCards.map((c, i) => (
               <motion.div
                 key={c.text}
-                initial={{ opacity: 0, y: 10 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: 0.6 + c.delay * 0.2, duration: 0.5 }}
-                className={`absolute ${c.pos} w-44 z-20`}
+                initial={{ opacity: 0, scale: 0.7 }}
+                animate={{ opacity: 1, scale: 1 }}
+                transition={{ delay: 0.7 + i * 0.12, type: "spring", stiffness: 220, damping: 18 }}
+                className={`absolute ${c.pos} w-44 z-20 hidden md:block`}
               >
-                <div className="glass rounded-2xl shadow-float p-3 flex items-center gap-2.5 animate-float [animation-delay:${c.delay}s]">
-                  <span className={`grid place-items-center w-9 h-9 rounded-xl ${c.color} shrink-0`}>
-                    <c.icon className={`w-4 h-4 ${c.color === "bg-gold" ? "text-brand-deep" : "text-white"}`} />
-                  </span>
-                  <div className="min-w-0">
-                    <p className="text-xs font-bold text-ink leading-tight">{c.text}</p>
-                    <p className="text-[10px] text-ink-soft truncate">{c.sub}</p>
+                <Layer mx={mx} my={my} depth={24 + i * 7}>
+                  <div className="rounded-2xl bg-white/95 shadow-float p-3 flex items-center gap-2.5 animate-float" style={{ animationDelay: `${-c.delay * 2}s` }}>
+                    <span className={`grid place-items-center w-9 h-9 rounded-xl ${c.color} shrink-0`}>
+                      <c.icon className={`w-4 h-4 ${c.color === "bg-gold" ? "text-brand-deep" : "text-white"}`} />
+                    </span>
+                    <div className="min-w-0">
+                      <p className="text-xs font-bold text-ink leading-tight">{c.text}</p>
+                      <p className="text-[10px] text-ink-soft truncate">{c.sub}</p>
+                    </div>
                   </div>
-                </div>
+                </Layer>
               </motion.div>
             ))}
 
@@ -204,9 +244,9 @@ export function Hero() {
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               transition={{ delay: 1.4 }}
-              className="absolute bottom-12 left-4 z-20"
+              className="absolute bottom-0 left-1/2 -translate-x-1/2 md:translate-x-0 md:bottom-12 md:left-4 z-20 whitespace-nowrap"
             >
-              <div className="glass rounded-full shadow-soft px-3 py-2 flex items-center gap-2 animate-float-slow">
+              <div className="rounded-full bg-white/95 shadow-soft px-3 py-2 flex items-center gap-2 animate-float-slow">
                 <span className="grid place-items-center w-5 h-5 rounded-full bg-brand text-white">
                   <Check className="w-3 h-3" />
                 </span>

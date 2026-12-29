@@ -1,27 +1,30 @@
-import { motion } from "framer-motion";
+import { useRef } from "react";
+import { motion, useReducedMotion, useScroll, useTransform } from "framer-motion";
 import { Check } from "lucide-react";
+import { RevealHeading } from "./Reveal";
+import { art } from "../lib/art";
 
 const problems = [
   {
-    img: "img/problem 1.png", // Akan otomatis membaca problem 1 karena letaknya di path ini
+    img: art.pindahan,
     title: "Harus pindahan kos sendirian",
     desc: "Bawa kardus, tas, dan perlengkapan naik turun tangga sendiri. Capek banget.",
     tag: "Pindahan",
   },
   {
-    img: "img/problem 2.png", // Mempertahankan aset paket asli
+    img: art.bingung,
     title: "Tidak sempat mengambil paket",
     desc: "Lagi kelas atau di luar kota, padahal paket sudah datang di lobi kos.",
     tag: "Paket",
   },
   {
-    img: "img/problem 3.png", // Akan otomatis membaca problem 3
+    img: art.sakit,
     title: "Sedang sakit dan butuh makanan",
     desc: "Demam, nggak kuat keluar kos, tapi perut lapar dan obat habis.",
     tag: "Kesehatan",
   },
   {
-    img: "img/problem 4.png", // Akan otomatis membaca problem 4
+    img: art.cuan,
     title: "Ingin penghasilan tambahan",
     desc: "Uang saku habis awal bulan, butuh cuan fleksibel tanpa ngotorin jadwal kuliah.",
     tag: "Cuan",
@@ -29,15 +32,19 @@ const problems = [
 ];
 
 export function ProblemSection() {
+  const ref = useRef<HTMLElement>(null);
+  const reduced = useReducedMotion();
+  const { scrollYProgress } = useScroll({ target: ref, offset: ["start end", "end start"] });
+  // Karakter bergerak sedikit lebih lambat dari lingkarannya
+  const drift = useTransform(scrollYProgress, [0, 1], reduced ? [0, 0] : [16, -16]);
+
   return (
-    <section id="fitur" className="relative py-20 lg:py-24 bg-white">
+    <section ref={ref} id="fitur" className="relative py-20 lg:py-24 bg-white">
       <div className="mx-auto max-w-7xl px-4 sm:px-6">
         
         {/* Header Section */}
         <div className="text-center max-w-2xl mx-auto">
-          <h2 className="mt-4 font-display font-extrabold text-[#0D3D20] text-3xl sm:text-4xl tracking-tight text-balance">
-            Pernah Mengalami Situasi Seperti Ini?
-          </h2>
+          <RevealHeading className="mt-4 text-[#0D3D20]" text="Pernah Mengalami Situasi Seperti Ini?" />
           <p className="mt-3 text-[#1B6B3A]/80 text-base sm:text-lg text-balance">
             Jadi mahasiswa itu nggak gampang. Untungnya, sekarang ada teman satu kampus yang siap nolongin.
           </p>
@@ -48,20 +55,22 @@ export function ProblemSection() {
           {problems.map((p, i) => (
             <motion.div
               key={p.title}
-              initial={{ opacity: 0, y: 24 }}
+              initial={{ opacity: 0, y: 40 }}
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true, margin: "-60px" }}
-              transition={{ duration: 0.5, delay: i * 0.08 }}
+              transition={{ type: "spring", stiffness: 120, damping: 17, delay: i * 0.09 }}
               className="group flex flex-col items-center text-center"
             >
               {/* Frame Lingkaran Karakter dengan Background #F2F7F4 */}
-              <div className="relative w-48 h-48 rounded-full bg-[#F2F7F4] flex items-center justify-center mb-6 ring-4 ring-[#F2F7F4]/60 shadow-inner overflow-visible">
+              <div className="relative w-48 h-48 rounded-full bg-[#F2F7F4] flex items-center justify-center mb-6 ring-4 ring-[#F2F7F4]/60 shadow-inner overflow-visible transition-shadow duration-300 group-hover:ring-gold/40">
                 
                 {/* Image Ilustrasi Karakter */}
-                <img
+                <motion.img
+                  style={{ y: drift }}
+                  whileHover={{ rotate: [0, -4, 4, -2, 0], transition: { duration: 0.6 } }}
                   src={p.img}
                   alt={p.title}
-                  className="w-36 h-36 object-contain rounded-full transition-transform duration-300 group-hover:scale-105"
+                  className="w-36 h-36 object-contain rounded-full"
                   loading="lazy"
                 />
 

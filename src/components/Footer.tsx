@@ -1,5 +1,7 @@
+import { motion } from "framer-motion";
 import { Instagram, Twitter, Facebook, Linkedin, Mail, MapPin, Phone } from "lucide-react";
 import { Logo } from "./Logo";
+import { SUPPORT_EMAIL } from "../lib/links";
 
 // MODIFIKASI: Array cols disederhanakan hanya untuk link navigasi fungsional
 const cols = [
@@ -53,7 +55,13 @@ export function Footer() {
     <footer className="relative bg-[#05190E] text-white pt-10 pb-6 overflow-hidden border-t border-white/5">
       <div className="pointer-events-none absolute inset-0 opacity-[0.02] bg-grid" />
       
-      <div className="relative mx-auto max-w-7xl px-4 sm:px-6">
+      <motion.div
+        initial={{ opacity: 0, y: 36 }}
+        whileInView={{ opacity: 1, y: 0 }}
+        viewport={{ once: true }}
+        transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
+        className="relative mx-auto max-w-7xl px-4 sm:px-6"
+      >
         {/* Mengubah layout grid kolom menjadi perbandingan 5:4:3 yang padat */}
         <div className="grid gap-8 md:grid-cols-2 lg:grid-cols-12 items-start">
           
@@ -71,7 +79,7 @@ export function Footer() {
                 <a
                   key={i}
                   href="#"
-                  className="grid place-items-center w-7 h-7 rounded-lg bg-white/5 hover:bg-[#F5B800] hover:text-[#0D3D20] transition-colors text-white/60"
+                  className="grid place-items-center w-7 h-7 rounded-lg bg-white/5 hover:bg-[#F5B800] hover:text-[#0D3D20] hover:-translate-y-0.5 transition-all text-white/60"
                   aria-label="social"
                 >
                   <I className="w-3.5 h-3.5" />
@@ -103,9 +111,9 @@ export function Footer() {
           <div className="lg:col-span-3 flex flex-col space-y-3">
             <h4 className="font-display font-bold text-xs text-white tracking-wider uppercase opacity-80">Hubungi Kami</h4>
             <div className="space-y-2 text-xs text-white/50">
-              <a href="mailto: nexovia@tolongin.id" className="flex items-center gap-2 hover:text-[#F5B800] transition-colors">
+              <a href={`mailto:${SUPPORT_EMAIL}`} className="flex items-center gap-2 hover:text-[#F5B800] transition-colors">
                 <Mail className="w-3.5 h-3.5 text-[#1B6B3A]" />
-                nexovia@tolongin.id
+                {SUPPORT_EMAIL}
               </a>
               <a href="tel:+622112345678" className="flex items-center gap-2 hover:text-[#F5B800] transition-colors">
                 <Phone className="w-3.5 h-3.5 text-[#1B6B3A]" />
@@ -138,7 +146,7 @@ export function Footer() {
           </div>
         </div>
 
-      </div>
+      </motion.div>
     </footer>
   );
 }

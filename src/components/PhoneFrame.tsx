@@ -6,10 +6,12 @@ export function PhoneFrame({
   children,
   className,
   label,
+  screenClassName = "bg-white",
 }: {
   children: ReactNode;
   className?: string;
   label?: string;
+  screenClassName?: string;
 }) {
   return (
     <div className={cn("relative", className)}>
@@ -19,7 +21,7 @@ export function PhoneFrame({
         <span className="absolute -left-1 top-44 w-1.5 h-16 rounded-l bg-[#0F3D20]/70" />
         <span className="absolute -right-1 top-36 w-1.5 h-20 rounded-r bg-[#0F3D20]/70" />
         {/* screen */}
-        <div className="relative w-full h-full rounded-[2.1rem] bg-white overflow-hidden">
+        <div className={cn("relative w-full h-full rounded-[2.1rem] overflow-hidden", screenClassName)}>
           {/* status bar */}
           <div className="absolute top-0 inset-x-0 z-20 flex items-center justify-between px-6 pt-2.5 text-[10px] font-semibold text-ink">
             <span>9:41</span>
